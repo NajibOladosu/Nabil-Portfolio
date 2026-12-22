@@ -27,10 +27,10 @@ export type Umbrella = {
 };
 
 export const devStats = [
-  { n: "5", l: "Production repos shipped to" },
-  { n: "516", l: "Live API routes mapped for a Go rewrite" },
+  { n: "7", l: "Production repos shipped to" },
+  { n: "240", l: "Pull requests reviewed and merged on the Go API" },
   { n: "3", l: "Client apps: web, admin & mobile" },
-  { n: "2", l: "Infra generations, Workers to ECS Fargate" },
+  { n: "170", l: "Screens in the new MAMVest app" },
 ];
 
 export const umbrellas: Umbrella[] = [
@@ -49,8 +49,10 @@ export const umbrellas: Umbrella[] = [
         summary: "A ground-up redesign of the MAMVest investment app, rebuilt page by page from Figma with exact pixel fidelity and wired to the new Go API.",
         stack: ["Ionic 9", "Angular 21", "Capacitor 8", "Signals", "Firebase", "Paystack"],
         highlights: [
-          "Live against the real API: signup with BVN and PIN, sign-in, individual, joint and corporate accounts, mutual funds, treasury bills, fixed deposits, withdrawals and card top-ups.",
-          "Firebase push notifications on Android and iOS, with an in-app notifications page behind the dashboard bell.",
+          "170 screens, live against the real API: signup with BVN and PIN, individual, joint and corporate accounts, mutual funds, treasury bills, fixed deposits, withdrawals and card top-ups.",
+          "Savings plans with AutoDebit, gifts, and NGN to USD conversion on live FX quotes.",
+          "Google and Apple sign-in with biometrics, and a lockout after three wrong password or PIN attempts.",
+          "Firebase push notifications on Android and iOS, with an in-app notifications page behind the dashboard bell. Tested through TestFlight.",
           "Found a fixed-deposit order that answered \"Queued\" but never landed: traced it to an SQS queue nothing was draining, and moved the flow to the queue that was.",
           "Every page is verified by rendering it against the Figma export, not by eye.",
         ],
@@ -61,17 +63,18 @@ export const umbrellas: Umbrella[] = [
       },
       {
         slug: "go-rewrite",
-        title: "Go API rewrite",
+        title: "Go API",
         kind: "Backend · Go",
         partOf: "MAMVest app",
         visibility: "internal",
-        summary: "The new backend behind the app: a production Express/Lambda API rewritten as a containerized Go service, keeping every external contract identical so existing clients never notice.",
+        summary: "The new backend behind the app: the Express/Lambda API being rewritten as a containerized Go service with the same external contracts. I'm the main reviewer and a regular feature contributor.",
         stack: ["Go", "Gin", "pgx/v5", "PostgreSQL", "SQS", "Docker", "GitHub Actions"],
         highlights: [
-          "Enumerated 516 live routes across the admin and client APIs from the source, not from assumptions.",
-          "Two binaries over one codebase: separate admin and client servers sharing internal packages and one Postgres database.",
-          "Preserved non-obvious contracts, like a login flow that signals state through 16 distinct status strings.",
-          "Ported the notification endpoints from the old TypeScript API and fixed the CI when it broke on push.",
+          "Reviewed and merged 240 pull requests on a 303-route API with 141 test files.",
+          "Google and Apple sign-in, and a lockout on sign-in and the transaction PIN after three wrong attempts.",
+          "Push and SMS notifications for orders, wallet credits, transfers and failed conversions, and a fix for a race in FCM token registration.",
+          "Savings funding by direct-debit mandate, and a fix for a queue worker that was silently dropping savings approvals.",
+          "Ported the notification endpoints from the old TypeScript API; NIN verification; card chargeback fees with tests.",
         ],
       },
       {
@@ -82,9 +85,9 @@ export const umbrellas: Umbrella[] = [
         summary: "The browser version of MAMVest, where customers fund wallets, invest and manage their accounts.",
         stack: ["Angular 17", "NGXS", "Tailwind CSS", "Paystack", "Flutterwave", "FCM"],
         highlights: [
-          "Integrated a dual-gateway card-payment flow that puts Paystack and Flutterwave behind one contract.",
-          "Joint-account three-holder support, KYC documents, minor accounts and statement currency selection.",
-          "Fixed a privacy bug where the previous user's name flashed after login, by reloading the profile and clearing storage on logout.",
+          "Card top-ups through a gateway selector, on a backend endpoint that puts Paystack and Flutterwave behind one contract.",
+          "Web push notifications and an in-app notification feed with a server-side unread count, plus pop-up ads.",
+          "A floating customer help desk, cash statement generation, and profile-picture changes.",
         ],
         links: [{ href: "https://client.mamvest.com", label: "client.mamvest.com" }],
       },
@@ -93,27 +96,44 @@ export const umbrellas: Umbrella[] = [
         title: "MAMVest backoffice",
         kind: "Internal admin · Angular",
         visibility: "internal",
-        summary: "The staff-only admin platform that runs MAMVest: orders, KYC, customers and notifications. It isn't public, so there's nothing to link, but a lot of my work lives here.",
-        stack: ["Angular 17", "NGXS", "Signals", "Firebase", "S3"],
+        summary: "The staff-only admin platform that runs MAMVest: orders, KYC, customers, payments and customer communications. It isn't public, so there's nothing to link, but a lot of my work lives here.",
+        stack: ["Angular 22", "NGXS", "Signals", "Tailwind CSS", "Angular CDK", "Firebase"],
         highlights: [
+          "Upgraded the app from Angular 17 to 22 one major version at a time, then rebuilt it in a new design system: 24 screens and 40 shared UI components, in light and dark.",
+          "A drag-and-drop email builder with ten block types, merge tags, templates and a mobile preview, plus triggered and scheduled customer communications.",
+          "Live FX rates refreshed every 30 seconds, spread configuration and P&L, and Paystack reconciliation for payments operations.",
           "A push-notification system: a broadcast composer with audience targeting, an ads tab with S3 images, delivery logs and a per-admin bell and inbox.",
-          "Bulk relationship-manager reassignment, and date-ranged Excel order exports through presigned S3 URLs.",
-          "Director date-of-birth KYC, corporate multi-account attachment with signatory selection, and a savings product category.",
+          "Three-holder joint accounts, director date-of-birth KYC, corporate multi-account attachment with signatories, bulk relationship-manager reassignment and date-ranged Excel exports.",
+        ],
+      },
+      {
+        slug: "mamvest-backend",
+        title: "MAMVest Node API & automations",
+        kind: "Backend · Node & AWS Lambda",
+        partOf: "MAMVest",
+        visibility: "internal",
+        summary: "The existing TypeScript API behind every MAMVest client, and the scheduled AWS Lambda jobs that move money on a timetable.",
+        stack: ["Node.js", "TypeScript", "Express", "Prisma", "PostgreSQL", "AWS Lambda", "SQS", "SNS", "Serverless"],
+        highlights: [
+          "A recurring-debit job for auto-save and auto-invest: it charges cards and mandates on schedule, creates investment orders only after a debit succeeds, retries failures that evening and pushes the result to the customer.",
+          "Paystack reconciliation that settles mutual-fund subscriptions automatically, with direct-debit orders held for approval while the charge is pending.",
+          "A push-notification platform with per-platform tokens, delivery tracking and a per-admin inbox, and customers told when orders are approved, rejected or fail.",
+          "One card endpoint that puts Paystack and Flutterwave behind a single contract, plus partner-API setup and partner KYC.",
         ],
       },
       {
         slug: "justpayroll",
         home: true,
         title: "JustPayroll",
-        kind: "SaaS · full-stack & infra",
+        kind: "SaaS · full-stack",
         visibility: "public",
-        summary: "A payroll SaaS with a Paystack-funded organization wallet, where money only moves after approval and never on the HTTP request path.",
-        stack: ["Hono", "Prisma", "PostgreSQL", "Angular 21", "SQS FIFO", "Lambda", "ECS Fargate", "Terraform"],
+        summary: "A payroll SaaS with a Paystack-funded organization wallet. I worked on the wallet, payroll runs, the admin views and getting the API off Cloudflare Workers into Docker.",
+        stack: ["Hono", "Prisma", "PostgreSQL", "Angular 21", "Paystack", "AWS Lambda", "Docker"],
         highlights: [
-          "Approval publishes to an SQS FIFO queue keyed by organization; the wallet is debited by the consumer, so concurrent payrolls for one org can't race.",
-          "OAuth (Google, GitHub, Microsoft, Facebook) plus email OTP over SES, with JWTs in HttpOnly cookies.",
-          "Fixed a connection-exhaustion risk by memoizing one Prisma client: 115 call sites against an 81-connection ceiling.",
-          "Moved the platform off Cloudflare Workers to Docker on EC2, then to ECS Fargate behind an ALB with Terraform and GitHub Actions OIDC deploys.",
+          "Moved the API off Cloudflare Workers into a Docker container: a Node server entrypoint, the Dockerfile, the CI build and the UAT seed scripts.",
+          "Organization wallet card top-ups on the backend and frontend, with duplicate virtual-account creation removed and Paystack webhooks verified before any credit.",
+          "A retry for payroll runs that got stuck, so a failed run can be pushed through again instead of left hanging.",
+          "An organization detail view for platform admins, with employees and payroll tabs and pagination.",
         ],
         links: [{ href: "https://justpayroll.ng", label: "justpayroll.ng" }],
       },
@@ -244,8 +264,8 @@ export const umbrellas: Umbrella[] = [
 
 export const devServices = [
   { t: "Full-stack product engineering", d: "Features taken end to end, from the API contract and the database to the screen people use.", items: ["Contract-first REST APIs", "PostgreSQL with Prisma or pgx", "Payments, auth & notifications", "Shipped together, front and back"], turn: "TypeScript · Go" },
-  { t: "Frontend & mobile", d: "Interfaces built to match the design exactly, on the web and on Android and iOS.", items: ["Angular 17–21, Signals & NGXS", "Ionic + Capacitor apps", "Tailwind CSS design systems", "Checked against Figma, not by eye"], turn: "Angular · Ionic" },
-  { t: "Backend & cloud", d: "Services that stay correct under load, deployed on AWS with infrastructure as code.", items: ["Go and Node services", "SQS, Lambda & ECS Fargate", "Terraform & GitHub Actions OIDC", "Root-causing production bugs"], turn: "AWS · Terraform" },
+  { t: "Frontend & mobile", d: "Interfaces built to match the design exactly, on the web and on Android and iOS.", items: ["Angular 17–22, Signals & NGXS", "Ionic + Capacitor apps", "Tailwind CSS design systems", "Checked against Figma, not by eye"], turn: "Angular · Ionic" },
+  { t: "Backend & cloud", d: "Services that keep money correct, deployed on AWS.", items: ["Go and Node services", "SQS, SNS & Lambda jobs", "Docker & GitHub Actions", "Root-causing production bugs"], turn: "AWS · Docker" },
 ];
 
 export const devPillars = [
@@ -262,16 +282,16 @@ export const aiPhases = [
 ];
 
 export const bugs = [
-  { tag: "Payments", t: "Wallet top-ups that vanished", d: "Cold starts used up the Lambda's 5 DB connections, so the payment webhook timed out. The error was swallowed and the bank still got a 200, so it never retried. Fixed the success reporting and the retry path." },
+  { tag: "Queues", t: "Fixed deposits that said Queued and never happened", d: "The API answered Queued and the app showed success, but no order or debit was ever written: the SQS queue it published to had nothing draining it. Moved the flow to the FIFO queue that was being consumed." },
+  { tag: "Workers", t: "Savings approvals that disappeared", d: "The queue worker had no case for the savings-approval message, so it dropped it without an error. Added the handler, and approved savings now go through." },
   { tag: "Concurrency", t: "Two users, one account number", d: "A virtual account number was only marked used after a slow rename at the bank. Now it's claimed in one atomic step and returned to the pool if the rename fails." },
   { tag: "Mobile", t: "Direct debit that failed only on iPhone", d: "The app sent window.location.origin as the callback, which is capacitor://localhost on iOS. Our validator allowed it; Paystack didn't." },
-  { tag: "Auth", t: "Admins bounced back to login after 2FA", d: "The route guard waited on app state that never filled when permissions came back empty, timed out after 5 seconds and redirected." },
 ];
 
 export const stack = [
   "TypeScript", "Go", "SQL", "Angular", "Signals", "NGXS", "RxJS", "Ionic + Capacitor", "Tailwind CSS",
-  "Node.js", "Express", "Hono", "Gin", "Prisma", "pgx", "PostgreSQL", "AWS ECS & Lambda", "SQS FIFO",
-  "RDS, S3, CloudFront", "Terraform", "Docker", "GitHub Actions OIDC", "Paystack", "Flutterwave", "Firebase Cloud Messaging",
+  "Node.js", "Express", "Hono", "Gin", "Prisma", "pgx", "PostgreSQL", "AWS Lambda", "SQS FIFO",
+  "RDS, S3, SNS", "Docker", "GitHub Actions", "Paystack", "Flutterwave", "Firebase Cloud Messaging",
 ];
 
 export const devExperience = [
